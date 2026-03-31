@@ -1,0 +1,19 @@
+[build]
+  functions = "netlify/functions"
+  publish   = "."
+
+[[redirects]]
+  from   = "/api/ui"
+  to     = "/.netlify/functions/ui"
+  status = 200
+
+[[redirects]]
+  from   = "/api/list"
+  to     = "/.netlify/functions/list"
+  status = 200
+
+[[headers]]
+  for = "/.netlify/functions/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"

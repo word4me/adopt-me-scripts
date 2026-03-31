@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard – AHK UI Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --surface2: #1c1c27;
+    --border: rgba(255,255,255,0.07);
+    --border-hover: rgba(120,100,255,0.35);
+    --accent: #7864ff;
+    --accent2: #00e5c3;
+    --text: #e8e8f0;
+    --muted: #5e5e75;
+    --danger: #ff5a5a;
+    --success: #00e5c3;
+    --warning: #f8c96f;
+    --mono: 'Space Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+    --radius: 10px;
+    --sidebar: 220px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); display: flex; min-height: 100vh; overflow-x: hidden; }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: var(--sidebar); flex-shrink: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    position: sticky; top: 0; height: 100vh;
+    overflow-y: auto;
+  }
+
+  .sidebar-logo {
+    padding: 20px 16px 16px;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--mono); font-size: 13px;
+    color: var(--accent2);
+  }
+  .sidebar-logo span { color: var(--accent); }
+
+  .sidebar-nav { padding: 12px 8px; flex: 1; }
+  .nav-section { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1.5px; padding: 8px 8px 4px; }
+
+  .nav-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 10px;
+    border-radius: 7px;
+    font-size: 13px; color: var(--muted);
+    cursor: pointer; transition: all .15s;
+    margin-bottom: 2px;
+  }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: rgba(120,100,255,0.1); color: var(--accent); border: 1px solid rgba(120,100,255,0.15); }
+  .nav-icon { font-size: 14px; width: 18px; text-align: center; }
+
+  .sidebar-footer {
+    padding: 12px 8px;
+    border-top: 1px solid var(--border);
+  }
+  .api-key-display {
+    padding: 8px 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-family: var(--mono); font-size: 10px;
+    color: var(--muted);
+  }
+  .api-key-label { font-size: 10px; color: var(--muted); margin-bottom: 4px; }
+  .api-key-val { color: var(--warning); letter-spacing: 1px; }
+
+  /* ── MAIN ── */
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(10,10,15,0.9); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    height: 52px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .topbar-breadcrumb { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .topbar-breadcrumb span { color: var(--text); }
+
+  .topbar-actions { display: flex; gap: 8px; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px; border-radius: 7px;
+    font-family: var(--sans); font-size: 12px; font-weight: 500;
+    cursor: pointer; transition: all .15s;
+    border: 1px solid transparent;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #6b56f0; }
+  .btn-ghost { background: transparent; color: var(--text); border-color: var(--border); }
+  .btn-ghost:hover { border-color: var(--border-hover); }
+  .btn-danger { background: transparent; color: var(--danger); border-color: rgba(255,90,90,0.25); }
+  .btn-danger:hover { background: rgba(255,90,90,0.08); }
+
+  .content { padding: 2rem; flex: 1; max-width: 1000px; }
+
+  /* ── STATS ROW ── */
+  .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 2rem; }
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+  }
+  .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: .4rem; }
+  .stat-val { font-family: var(--mono); font-size: 24px; font-weight: 700; color: var(--text); }
+  .stat-val.green { color: var(--success); }
+  .stat-val.purple { color: var(--accent); }
+  .stat-val.amber { color: var(--warning); }
+
+  /* ── COMPONENTS TABLE ── */
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+  .section-title { font-size: 15px; font-weight: 500; color: var(--text); }
+
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 2rem;
+  }
+
+  table { width: 100%; border-collapse: collapse; }
+  thead tr { border-bottom: 1px solid var(--border); background: var(--surface2); }
+  th {
+    text-align: left; padding: 10px 16px;
+    font-size: 11px; font-weight: 500;
+    color: var(--muted); text-transform: uppercase; letter-spacing: 1px;
+  }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background .1s; cursor: default; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--surface2); }
+  td { padding: 12px 16px; font-size: 13px; vertical-align: middle; }
+  td.mono { font-family: var(--mono); font-size: 12px; color: var(--accent2); }
+
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 2px 8px; border-radius: 4px;
+    font-size: 11px; font-family: var(--mono);
+  }
+  .status-live { background: rgba(0,229,195,0.08); color: var(--success); border: 1px solid rgba(0,229,195,0.2); }
+  .status-beta { background: rgba(120,100,255,0.08); color: var(--accent); border: 1px solid rgba(120,100,255,0.2); }
+  .status-off  { background: rgba(255,255,255,0.04); color: var(--muted);  border: 1px solid var(--border); }
+  .status-dot  { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+  /* ── ADD COMPONENT FORM ── */
+  .card-form {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 2rem;
+  }
+  .card-form-header {
+    background: var(--surface2);
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px; font-weight: 500;
+  }
+  .card-form-body { padding: 1.25rem; display: flex; flex-direction: column; gap: 14px; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
+
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  label { font-size: 12px; color: var(--muted); }
+
+  input[type="text"], textarea, select {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 9px 12px;
+    color: var(--text);
+    font-family: var(--sans); font-size: 13px;
+    transition: border .15s;
+    outline: none;
+  }
+  input[type="text"]:focus, textarea:focus, select:focus {
+    border-color: var(--border-hover);
+  }
+  input[type="text"]::placeholder, textarea::placeholder { color: var(--muted); }
+  textarea { font-family: var(--mono); font-size: 12px; resize: vertical; min-height: 120px; }
+
+  select option { background: var(--surface2); }
+
+  /* ── ENDPOINT CARD ── */
+  .endpoint-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 2rem;
+  }
+  .endpoint-header {
+    background: var(--surface2);
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px; font-weight: 500;
+  }
+  .endpoint-body { padding: 1.25rem; display: flex; flex-direction: column; gap: 10px; }
+
+  .endpoint-row {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 10px 14px;
+  }
+  .method-badge {
+    font-family: var(--mono); font-size: 11px;
+    padding: 2px 6px; border-radius: 4px; flex-shrink: 0;
+  }
+  .method-get { background: rgba(0,229,195,0.1); color: var(--success); }
+  .method-post { background: rgba(120,100,255,0.1); color: var(--accent); }
+
+  .endpoint-url { font-family: var(--mono); font-size: 12px; color: var(--text); flex: 1; word-break: break-all; }
+  .endpoint-desc { font-size: 12px; color: var(--muted); }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px; z-index: 999;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px 16px;
+    font-size: 13px; color: var(--text);
+    display: flex; align-items: center; gap: 8px;
+    transform: translateY(80px); opacity: 0;
+    transition: all .25s; pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.success { border-color: rgba(0,229,195,0.3); }
+  .toast.error { border-color: rgba(255,90,90,0.3); }
+
+  /* ── MODAL OVERLAY ── */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  .modal-backdrop.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    width: 520px; max-width: 90vw;
+    transform: scale(0.96); transition: transform .2s;
+  }
+  .modal-backdrop.open .modal { transform: scale(1); }
+  .modal-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 14px; font-weight: 500;
+  }
+  .modal-close { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 18px; line-height: 1; }
+  .modal-body { padding: 20px; }
+  .modal-code {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 8px; padding: 1rem;
+    font-family: var(--mono); font-size: 12px;
+    line-height: 1.8; overflow-x: auto; color: var(--accent2);
+    white-space: pre;
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo"><span>AHK</span> UI Hub</div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Main</div>
+    <div class="nav-item active" onclick="showTab('components')">
+      <span class="nav-icon">🧩</span> Components
+    </div>
+    <div class="nav-item" onclick="showTab('keys')">
+      <span class="nav-icon">🔑</span> API Keys
+    </div>
+    <div class="nav-item" onclick="showTab('logs')">
+      <span class="nav-icon">📋</span> Request Logs
+    </div>
+    <div class="nav-section">Developer</div>
+    <div class="nav-item" onclick="showTab('endpoints')">
+      <span class="nav-icon">🌐</span> Endpoints
+    </div>
+    <div class="nav-item" onclick="showTab('ahk')">
+      <span class="nav-icon">📄</span> AHK Loader
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="api-key-label" style="font-size:10px;color:var(--muted);margin-bottom:4px">active key</div>
+    <div class="api-key-display">
+      <div class="api-key-val" id="active-key-display">••••••••••••••••</div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-breadcrumb">dashboard / <span id="tab-breadcrumb">components</span></div>
+    <div class="topbar-actions">
+      <a href="index.html" class="btn btn-ghost">← Back to site</a>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ── COMPONENTS TAB ── -->
+    <div id="tab-components">
+      <div class="stats-row">
+        <div class="stat"><div class="stat-label">Total Components</div><div class="stat-val purple" id="stat-count">0</div></div>
+        <div class="stat"><div class="stat-label">Live</div><div class="stat-val green" id="stat-live">0</div></div>
+        <div class="stat"><div class="stat-label">Requests today</div><div class="stat-val amber">—</div></div>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title">Components</div>
+        <button class="btn btn-primary" onclick="openAddModal()">+ Add component</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Status</th>
+              <th>Endpoint key</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="components-tbody">
+            <tr>
+              <td colspan="4" style="text-align:center;color:var(--muted);padding:2rem">No components yet. Add one above.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── API KEYS TAB ── -->
+    <div id="tab-keys" style="display:none">
+      <div class="section-header" style="margin-bottom:1.5rem">
+        <div class="section-title">API Keys</div>
+        <button class="btn btn-primary" onclick="generateKey()">Generate new key</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Key</th><th>Created</th><th>Status</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="keys-tbody">
+            <tr><td colspan="4" style="text-align:center;color:var(--muted);padding:2rem">No keys yet. Generate one.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── LOGS TAB ── -->
+    <div id="tab-logs" style="display:none">
+      <div class="section-header" style="margin-bottom:1.5rem">
+        <div class="section-title">Request Logs</div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Time</th><th>Component</th><th>Status</th><th>IP</th></tr>
+          </thead>
+          <tbody id="logs-tbody">
+            <tr><td colspan="4" style="text-align:center;color:var(--muted);padding:2rem">No requests logged yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── ENDPOINTS TAB ── -->
+    <div id="tab-endpoints" style="display:none">
+      <div class="section-header" style="margin-bottom:1rem">
+        <div class="section-title">API Endpoints</div>
+      </div>
+      <div class="endpoint-card">
+        <div class="endpoint-header">Backend API Reference</div>
+        <div class="endpoint-body">
+          <div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Fetch a UI component by name (requires API key)</div>
+            <div class="endpoint-row">
+              <span class="method-badge method-get">GET</span>
+              <span class="endpoint-url">/api/ui?name=ComponentName&key=YOUR_KEY</span>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Validate an API key</div>
+            <div class="endpoint-row">
+              <span class="method-badge method-post">POST</span>
+              <span class="endpoint-url">/api/validate</span>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:8px">List available component names (key required)</div>
+            <div class="endpoint-row">
+              <span class="method-badge method-get">GET</span>
+              <span class="endpoint-url">/api/list?key=YOUR_KEY</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── AHK LOADER TAB ── -->
+    <div id="tab-ahk" style="display:none">
+      <div class="section-header" style="margin-bottom:1rem">
+        <div class="section-title">AHK Loader Stub</div>
+        <button class="btn btn-ghost" onclick="copyLoader()">Copy code</button>
+      </div>
+      <div class="card-form">
+        <div class="card-form-header">ahkui_loader.ahk — drop this in your project</div>
+        <div class="card-form-body">
+          <pre class="modal-code" id="loader-code">; ============================================================
+; AHK UI Hub Loader  –  v1.0
+; Drop this file in your script directory and #Include it
+; ============================================================
+
+AHKUIHub(apiBase, opts) {
+    ; Build URL
+    name := opts.name
+    key  := opts.key
+    url  := apiBase . "?name=" . name . "&key=" . key
+
+    ; Fetch via COM (no external deps)
+    http := ComObjCreate("WinHttp.WinHttpRequest.5.1")
+    http.Open("GET", url, false)
+    http.Send()
+
+    if (http.Status != 200) {
+        MsgBox, 16, AHK UI Hub, Failed to load UI: HTTP ` . http.Status
+        return false
+    }
+
+    code := http.ResponseText
+
+    ; Write to temp file and execute
+    if (opts.exec) {
+        tmpFile := A_Temp . "\ahkui_" . name . ".ahk"
+        FileDelete, %tmpFile%
+        FileAppend, %code%, %tmpFile%
+        Run, %A_AhkPath% "%tmpFile%"
+        ; Optionally delete after short delay
+        ; Sleep 500
+        ; FileDelete, %tmpFile%
+    }
+
+    return code
+}
+
+; Usage example:
+; AHKUIHub("https://your-hub.netlify.app/api/ui", {key:"secret", name:"NoTitleBar_Rounded", exec:true})
+</pre>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── ADD COMPONENT MODAL ── -->
+<div class="modal-backdrop" id="add-modal">
+  <div class="modal">
+    <div class="modal-header">
+      Add Component
+      <button class="modal-close" onclick="closeAddModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Component name</label>
+            <input type="text" id="new-name" placeholder="NoTitleBar_Rounded">
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <select id="new-status">
+              <option value="live">live</option>
+              <option value="beta">beta</option>
+              <option value="off">off</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>AHK source code</label>
+          <textarea id="new-source" placeholder="; Paste your AHK UI source here...&#10;Gui, +LastFound -Caption +E0x20&#10;Gui, Color, 1a1a2e&#10;..."></textarea>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px">
+          <button class="btn btn-ghost" onclick="closeAddModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="saveComponent()">Save component</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span id="toast-msg">Saved!</span></div>
+
+<script>
+// ── State ──
+let components = JSON.parse(localStorage.getItem('ahk_components') || '[]');
+let apiKeys    = JSON.parse(localStorage.getItem('ahk_keys') || '[]');
+let logs       = JSON.parse(localStorage.getItem('ahk_logs') || '[]');
+
+// ── Tabs ──
+function showTab(name) {
+  ['components','keys','logs','endpoints','ahk'].forEach(t => {
+    document.getElementById('tab-' + t).style.display = t === name ? '' : 'none';
+  });
+  document.getElementById('tab-breadcrumb').textContent = name;
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+}
+
+// ── Render ──
+function renderComponents() {
+  const tbody = document.getElementById('components-tbody');
+  document.getElementById('stat-count').textContent = components.length;
+  document.getElementById('stat-live').textContent = components.filter(c=>c.status==='live').length;
+
+  if (!components.length) {
+    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:2rem">No components yet. Add one above.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = components.map((c, i) => `
+    <tr>
+      <td style="font-weight:500">${escH(c.name)}</td>
+      <td><span class="status-badge status-${c.status}"><span class="status-dot"></span>${c.status}</span></td>
+      <td class="mono">${escH(c.name.toLowerCase().replace(/\s/g,'_'))}</td>
+      <td style="display:flex;gap:6px">
+        <button class="btn btn-ghost" style="font-size:11px;padding:4px 10px" onclick="viewComponent(${i})">View</button>
+        <button class="btn btn-danger" style="font-size:11px;padding:4px 10px" onclick="deleteComponent(${i})">Delete</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function renderKeys() {
+  const tbody = document.getElementById('keys-tbody');
+  if (!apiKeys.length) {
+    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:2rem">No keys. Generate one.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = apiKeys.map((k, i) => `
+    <tr>
+      <td class="mono" style="color:var(--warning)">${escH(k.key)}</td>
+      <td style="color:var(--muted);font-size:12px">${k.created}</td>
+      <td><span class="status-badge status-live"><span class="status-dot"></span>active</span></td>
+      <td><button class="btn btn-danger" style="font-size:11px;padding:4px 10px" onclick="deleteKey(${i})">Revoke</button></td>
+    </tr>
+  `).join('');
+
+  // show first key in sidebar
+  if (apiKeys.length) {
+    const k = apiKeys[0].key;
+    document.getElementById('active-key-display').textContent = k.slice(0,8) + '…' + k.slice(-4);
+  }
+}
+
+// ── Add component ──
+function openAddModal() {
+  document.getElementById('add-modal').classList.add('open');
+}
+function closeAddModal() {
+  document.getElementById('add-modal').classList.remove('open');
+  document.getElementById('new-name').value = '';
+  document.getElementById('new-source').value = '';
+}
+
+function saveComponent() {
+  const name   = document.getElementById('new-name').value.trim();
+  const source = document.getElementById('new-source').value;
+  const status = document.getElementById('new-status').value;
+  if (!name || !source) { toast('Name and source are required', 'error'); return; }
+  components.push({ name, source, status });
+  localStorage.setItem('ahk_components', JSON.stringify(components));
+  closeAddModal();
+  renderComponents();
+  toast('Component saved!', 'success');
+}
+
+function deleteComponent(i) {
+  if (!confirm('Delete this component?')) return;
+  components.splice(i, 1);
+  localStorage.setItem('ahk_components', JSON.stringify(components));
+  renderComponents();
+  toast('Deleted');
+}
+
+function viewComponent(i) {
+  const c = components[i];
+  const modal = document.getElementById('add-modal');
+  document.getElementById('new-name').value = c.name;
+  document.getElementById('new-source').value = c.source;
+  document.getElementById('new-status').value = c.status;
+  modal.classList.add('open');
+}
+
+// ── API Keys ──
+function generateKey() {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  let key = 'ahkui_';
+  for (let i=0; i<32; i++) key += chars[Math.floor(Math.random()*chars.length)];
+  apiKeys.push({ key, created: new Date().toLocaleDateString() });
+  localStorage.setItem('ahk_keys', JSON.stringify(apiKeys));
+  renderKeys();
+  toast('New key generated!', 'success');
+}
+
+function deleteKey(i) {
+  if (!confirm('Revoke this key? Scripts using it will stop working.')) return;
+  apiKeys.splice(i, 1);
+  localStorage.setItem('ahk_keys', JSON.stringify(apiKeys));
+  renderKeys();
+  toast('Key revoked');
+}
+
+// ── Loader copy ──
+function copyLoader() {
+  navigator.clipboard.writeText(document.getElementById('loader-code').textContent);
+  toast('Loader code copied!', 'success');
+}
+
+// ── Toast ──
+function toast(msg, type='') {
+  const el = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  el.className = 'toast ' + type;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+function escH(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ── Init ──
+renderComponents();
+renderKeys();
+</script>
+</body>
+</html>

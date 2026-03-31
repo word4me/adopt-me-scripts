@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AHK UI Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --surface2: #1c1c27;
+    --border: rgba(255,255,255,0.08);
+    --border-accent: rgba(120,100,255,0.4);
+    --accent: #7864ff;
+    --accent2: #00e5c3;
+    --text: #e8e8f0;
+    --muted: #6b6b80;
+    --danger: #ff5a5a;
+    --success: #00e5c3;
+    --mono: 'Space Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+    --radius: 12px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Subtle grid bg */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(120,100,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(120,100,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2rem;
+    height: 56px;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-family: var(--mono);
+    font-size: 15px;
+    color: var(--accent2);
+    letter-spacing: -0.5px;
+  }
+  .logo span { color: var(--accent); }
+
+  nav .links { display: flex; gap: 1.5rem; align-items: center; }
+  nav .links a {
+    font-size: 14px; color: var(--muted);
+    text-decoration: none; transition: color .2s;
+  }
+  nav .links a:hover { color: var(--text); }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-family: var(--sans); font-size: 13px; font-weight: 500;
+    cursor: pointer; text-decoration: none; transition: all .15s;
+    border: 1px solid transparent;
+  }
+  .btn-primary {
+    background: var(--accent); color: #fff;
+    border-color: var(--accent);
+  }
+  .btn-primary:hover { background: #6b56f0; }
+  .btn-ghost {
+    background: transparent; color: var(--text);
+    border-color: var(--border);
+  }
+  .btn-ghost:hover { border-color: var(--border-accent); color: var(--accent); }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative; z-index: 1;
+    padding: 6rem 2rem 4rem;
+    max-width: 900px; margin: 0 auto;
+    text-align: center;
+  }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    background: rgba(120,100,255,0.1);
+    border: 1px solid rgba(120,100,255,0.25);
+    font-size: 12px; color: var(--accent);
+    font-family: var(--mono);
+    margin-bottom: 1.5rem;
+  }
+  .badge-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent2);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.3); }
+  }
+
+  .hero h1 {
+    font-family: var(--mono);
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -1px;
+    margin-bottom: 1.25rem;
+    color: #fff;
+  }
+  .hero h1 .hl { color: var(--accent); }
+  .hero h1 .hl2 { color: var(--accent2); }
+
+  .hero p {
+    font-size: 17px; color: var(--muted);
+    line-height: 1.7; max-width: 560px;
+    margin: 0 auto 2rem;
+  }
+
+  .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  /* ── CODE BLOCK ── */
+  .code-block {
+    position: relative; z-index: 1;
+    max-width: 680px; margin: 3rem auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .code-header {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 16px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+  .code-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .code-filename {
+    font-family: var(--mono); font-size: 12px;
+    color: var(--muted); margin-left: 4px;
+  }
+  .code-body {
+    padding: 1.25rem 1.5rem;
+    font-family: var(--mono); font-size: 13px;
+    line-height: 1.8; overflow-x: auto;
+  }
+  .c-comment { color: #4a4a60; }
+  .c-keyword { color: var(--accent); }
+  .c-string { color: var(--accent2); }
+  .c-func { color: #f8c96f; }
+  .c-var { color: #e8e8f0; }
+
+  /* ── SECTION ── */
+  section {
+    position: relative; z-index: 1;
+    max-width: 1000px; margin: 0 auto;
+    padding: 4rem 2rem;
+  }
+
+  .section-label {
+    font-family: var(--mono); font-size: 11px;
+    color: var(--accent); letter-spacing: 2px;
+    text-transform: uppercase; margin-bottom: .75rem;
+  }
+  section h2 {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 600; color: #fff;
+    margin-bottom: .75rem;
+  }
+  section > p {
+    color: var(--muted); font-size: 16px;
+    max-width: 520px; line-height: 1.7;
+    margin-bottom: 2.5rem;
+  }
+
+  /* ── CARDS GRID ── */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1px; }
+  .card-wrap { background: var(--border); border-radius: 0; }
+  .cards-container {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .card {
+    background: var(--surface);
+    padding: 1.5rem;
+    height: 100%;
+    transition: background .2s;
+  }
+  .card:hover { background: var(--surface2); }
+
+  .card-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    background: rgba(120,100,255,0.12);
+    border: 1px solid rgba(120,100,255,0.2);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 1rem;
+    font-size: 16px;
+  }
+
+  .card h3 { font-size: 15px; font-weight: 500; color: #fff; margin-bottom: .5rem; }
+  .card p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  /* ── DASHBOARD PREVIEW ── */
+  .dashboard-preview {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .dash-topbar {
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .dash-topbar-title { font-family: var(--mono); font-size: 13px; color: var(--muted); }
+  .dash-body { padding: 1.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+  @media (max-width: 600px) { .dash-body { grid-template-columns: 1fr; } }
+
+  .stat-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+  }
+  .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: .4rem; }
+  .stat-value { font-family: var(--mono); font-size: 22px; font-weight: 700; color: #fff; }
+  .stat-value.green { color: var(--accent2); }
+  .stat-value.purple { color: var(--accent); }
+
+  /* ── UI LIST ── */
+  .ui-list { display: flex; flex-direction: column; gap: 1px; background: var(--border); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); }
+  .ui-item {
+    background: var(--surface);
+    padding: 1rem 1.25rem;
+    display: flex; align-items: center; gap: 12px;
+    transition: background .15s;
+    cursor: default;
+  }
+  .ui-item:hover { background: var(--surface2); }
+  .ui-name { font-size: 14px; font-weight: 500; color: var(--text); flex: 1; }
+  .ui-desc { font-size: 12px; color: var(--muted); }
+  .tag {
+    font-size: 11px; padding: 2px 8px;
+    border-radius: 4px; font-family: var(--mono);
+  }
+  .tag-active { background: rgba(0,229,195,0.1); color: var(--accent2); border: 1px solid rgba(0,229,195,0.2); }
+  .tag-beta { background: rgba(120,100,255,0.1); color: var(--accent); border: 1px solid rgba(120,100,255,0.2); }
+
+  .copy-btn {
+    font-family: var(--mono); font-size: 11px;
+    padding: 4px 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted); border-radius: 6px;
+    cursor: pointer; transition: all .15s;
+  }
+  .copy-btn:hover { color: var(--text); border-color: var(--border-accent); }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative; z-index: 1;
+    border-top: 1px solid var(--border);
+    padding: 2rem;
+    text-align: center;
+    color: var(--muted); font-size: 13px;
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  /* ── GLOW ORBS ── */
+  .orb {
+    position: fixed; border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none; z-index: 0;
+    opacity: 0.12;
+  }
+  .orb1 { width: 400px; height: 400px; background: var(--accent); top: -100px; right: -100px; }
+  .orb2 { width: 300px; height: 300px; background: var(--accent2); bottom: 10%; left: -80px; }
+</style>
+</head>
+<body>
+
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo"><span>AHK</span> UI Hub</div>
+  <div class="links">
+    <a href="#features">Features</a>
+    <a href="#dashboard">Dashboard</a>
+    <a href="#docs">Docs</a>
+    <a href="dashboard.html" class="btn btn-primary">Open Dashboard</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="badge"><div class="badge-dot"></div> v1.0 · Now live</div>
+  <h1>Secure UI delivery<br>for <span class="hl">AutoHotkey</span><br>scripts</h1>
+  <p>Host, protect, and serve your AHK GUI components from the cloud. One import line in your script — your source stays locked.</p>
+  <div class="hero-actions">
+    <a href="dashboard.html" class="btn btn-primary">Open Dashboard</a>
+    <a href="#docs" class="btn btn-ghost">View Docs</a>
+  </div>
+</div>
+
+<!-- CODE DEMO -->
+<div class="code-block" style="position:relative;z-index:1">
+  <div class="code-header">
+    <div class="code-dot" style="background:#ff5f57"></div>
+    <div class="code-dot" style="background:#febc2e"></div>
+    <div class="code-dot" style="background:#28c840"></div>
+    <span class="code-filename">myscript.ahk</span>
+    <button class="copy-btn" style="margin-left:auto" onclick="copyCode(this)">copy</button>
+  </div>
+  <div class="code-body" id="hero-code">
+<span class="c-comment">; Import a UI component from the hub</span>
+<span class="c-keyword">#Include</span> <span class="c-string">%A_ScriptDir%\ahkui_loader.ahk</span>
+
+<span class="c-func">AHKUIHub</span><span class="c-var">(</span><span class="c-string">"https://your-hub.netlify.app/api/ui"</span><span class="c-var">,</span> <span class="c-keyword">{</span>
+    <span class="c-var">key:</span>  <span class="c-string">"your-secret-key"</span><span class="c-var">,</span>
+    <span class="c-var">name:</span> <span class="c-string">"NoTitleBar_Rounded"</span><span class="c-var">,</span>
+    <span class="c-var">exec:</span> <span class="c-string">true</span>
+<span class="c-keyword">}</span><span class="c-var">)</span>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="section-label">What you get</div>
+  <h2>Everything for secure AHK UI hosting</h2>
+  <p>Your GUI source never ships with your scripts. The backend validates each request before serving any code.</p>
+  <div class="cards-container">
+    <div class="cards">
+      <div class="card">
+        <div class="card-icon">🔑</div>
+        <h3>API key auth</h3>
+        <p>Each request is validated server-side. Invalid or missing keys return nothing. Keys rotate without breaking scripts.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🧩</div>
+        <h3>Component registry</h3>
+        <p>Name your UI components and serve them on demand. Scripts request by name, not by file path.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">📦</div>
+        <h3>AHK loader stub</h3>
+        <p>A tiny .ahk file handles the HTTP fetch, temp execution, and cleanup. Drop it in your project once.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🌐</div>
+        <h3>Netlify serverless</h3>
+        <p>Backend runs as a Netlify function. No server to manage. Free tier covers thousands of requests/month.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔒</div>
+        <h3>Source protection</h3>
+        <p>UI code is stored in environment variables or encrypted at rest. The endpoint never exposes raw source.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">⚡</div>
+        <h3>Edge-cached delivery</h3>
+        <p>Responses are cached at Netlify's edge. Low latency delivery to your scripts globally.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DASHBOARD PREVIEW -->
+<section id="dashboard">
+  <div class="section-label">Dashboard</div>
+  <h2>Manage your components</h2>
+  <p>A full web dashboard to upload, test, and monitor your AHK UI components.</p>
+  <div class="dashboard-preview">
+    <div class="dash-topbar">
+      <span class="dash-topbar-title">/ dashboard / components</span>
+      <a href="dashboard.html" class="btn btn-ghost" style="font-size:12px;padding:5px 12px">Open →</a>
+    </div>
+    <div class="dash-body">
+      <div class="stat-card"><div class="stat-label">Components</div><div class="stat-value purple">7</div></div>
+      <div class="stat-card"><div class="stat-label">Requests today</div><div class="stat-value green">243</div></div>
+    </div>
+    <div style="padding: 0 1.5rem 1.5rem;">
+      <div class="ui-list">
+        <div class="ui-item">
+          <span class="tag tag-active">live</span>
+          <span class="ui-name">NoTitleBar_Rounded</span>
+          <span class="ui-desc">no titlebar · drag · radius 10</span>
+        </div>
+        <div class="ui-item">
+          <span class="tag tag-active">live</span>
+          <span class="ui-name">Overlay_Dark</span>
+          <span class="ui-desc">transparent overlay, always-on-top</span>
+        </div>
+        <div class="ui-item">
+          <span class="tag tag-beta">beta</span>
+          <span class="ui-name">Sidebar_Mini</span>
+          <span class="ui-desc">collapsible side panel</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DOCS -->
+<section id="docs">
+  <div class="section-label">Quick start</div>
+  <h2>Deploy in 5 minutes</h2>
+  <p>Fork the repo, add your Netlify env vars, drop the loader stub in your AHK project.</p>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dot" style="background:#ff5f57"></div>
+      <div class="code-dot" style="background:#febc2e"></div>
+      <div class="code-dot" style="background:#28c840"></div>
+      <span class="code-filename">netlify deploy setup</span>
+    </div>
+    <div class="code-body">
+<span class="c-comment"># 1. Clone / fork the repo</span>
+<span class="c-func">git clone</span> <span class="c-string">https://github.com/you/ahk-ui-hub</span>
+
+<span class="c-comment"># 2. Set env vars in Netlify dashboard</span>
+<span class="c-var">AHK_API_KEY</span>=<span class="c-string">your_very_long_secret_key_here</span>
+<span class="c-var">AHK_UI_STORE</span>=<span class="c-string">{"NoTitleBar_Rounded":"...ahk code..."}</span>
+
+<span class="c-comment"># 3. Deploy</span>
+<span class="c-func">netlify deploy</span> <span class="c-var">--prod</span>
+    </div>
+  </div>
+</section>
+
+<footer>
+  AHK UI Hub &mdash; built for AutoHotkey developers &middot; <a href="dashboard.html">Open Dashboard</a>
+</footer>
+
+<script>
+function copyCode(btn) {
+  const code = document.getElementById('hero-code').innerText;
+  navigator.clipboard.writeText(code).then(() => {
+    btn.textContent = 'copied!';
+    setTimeout(() => btn.textContent = 'copy', 1500);
+  });
+}
+</script>
+</body>
+</html>
